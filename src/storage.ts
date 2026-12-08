@@ -1,4 +1,4 @@
-import { JournalEntry, Journal } from "./types.js";
+import { JournalEntry, Journal, Mood } from "./types.js";
 
 const STORAGE_KEY = "journal_entries";
 
@@ -18,8 +18,8 @@ export function loadEntries(): Journal {
       return [];
     }
 
-    // Type assertion : we trust is a JournalEntry array
-    return parsed as Journal;
+    // Drop any stored items that are not valid journal entries
+    return parsed.filter(isJournalEntry);
 
     //
   } catch (error) {
@@ -40,10 +40,12 @@ export function saveEntries(entries: Journal): void {
 // Runtime validation function
 function isJournalEntry(obj: any): obj is JournalEntry {
   return (
+    typeof obj === "object" &&
+    obj !== null &&
     typeof obj.id === "string" &&
     typeof obj.title === "string" &&
     typeof obj.content === "string" &&
-    typeof obj.mood === "string" &&
+    Object.values(Mood).includes(obj.mood) &&
     typeof obj.timestamp === "number"
   );
 }
