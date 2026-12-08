@@ -29,39 +29,49 @@ function formatDate(timestamp: number): string {
 }
 
 /**
- * Create HTML for a single journal entry card
+ * Create a DOM element for a single journal entry card
  */
-function createEntryCard(entry: JournalEntry): string {
-  const moodEmoji = MOOD_EMOJIS[entry.mood];
-  const formattedDate = formatDate(entry.timestamp);
+function createEntryCard(entry: JournalEntry): HTMLElement {
+  const card = document.createElement("div");
+  card.className = "entry-card";
+  card.dataset.entryId = entry.id;
+  card.dataset.mood = entry.mood;
 
-  return `
-    <div class="entry-card" data-entry-id="${entry.id}" data-mood="${
-      entry.mood
-    }">
-      <div class="entry-header">
-        <div>
-          <h3 class="entry-title">${escapeHtml(entry.title)}</h3>
-          <p class="entry-timestamp">${formattedDate}</p>
-        </div>
-        <span class="entry-mood">${moodEmoji}</span>
-      </div>
-      <p class="entry-content">${escapeHtml(entry.content)}</p>
-      <div class="entry-actions">
-        <button class="btn-edit" data-id="${entry.id}">Edit</button>
-        <button class="btn-delete" data-id="${entry.id}">Delete</button>
-      </div>
-    </div>
-  `;
-}
+  const header = document.createElement("div");
+  header.className = "entry-header";
 
-/**
- * Escape HTML to prevent XSS attacks
- */
-function escapeHtml(text: string): string {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  const headerText = document.createElement("div");
+  const title = document.createElement("h3");
+  title.className = "entry-title";
+  title.textContent = entry.title;
+  const timestamp = document.createElement("p");
+  timestamp.className = "entry-timestamp";
+  timestamp.textContent = formatDate(entry.timestamp);
+  headerText.append(title, timestamp);
+
+  const mood = document.createElement("span");
+  mood.className = "entry-mood";
+  mood.textContent = MOOD_EMOJIS[entry.mood] ?? "";
+  header.append(headerText, mood);
+
+  const content = document.createElement("p");
+  content.className = "entry-content";
+  content.textContent = entry.content;
+
+  const actions = document.createElement("div");
+  actions.className = "entry-actions";
+  const editButton = document.createElement("button");
+  editButton.className = "btn-edit";
+  editButton.dataset.id = entry.id;
+  editButton.textContent = "Edit";
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "btn-delete";
+  deleteButton.dataset.id = entry.id;
+  deleteButton.textContent = "Delete";
+  actions.append(editButton, deleteButton);
+
+  card.append(header, content, actions);
+  return card;
 }
 
 /**
@@ -93,7 +103,7 @@ export function renderEntries(
 
   // Render entries (newest first)
   const sortedEntries = [...entries].sort((a, b) => b.timestamp - a.timestamp);
-  container.innerHTML = sortedEntries.map(createEntryCard).join("");
+  container.replaceChildren(...sortedEntries.map(createEntryCard));
 }
 
 /**
