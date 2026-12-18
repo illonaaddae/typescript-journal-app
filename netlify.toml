@@ -1,5 +1,7 @@
 [build]
-  command = "npm install && npx tsc"
+  # No package.json here, so plain `npx tsc` fetched the unrelated "tsc" package
+  # and the build failed. Pin the real compiler instead.
+  command = "npx --yes --package=typescript@5.9.3 tsc"
   publish = "."
 
 [[redirects]]
